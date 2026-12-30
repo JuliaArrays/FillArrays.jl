@@ -29,6 +29,11 @@ function permutedims(B::AbstractFill, perm)
     fillsimilar(B, dimsP)
 end
 
+function permutedims(A::RectDiagonal, perm::Union{NTuple{2,Int},AbstractVector{Int}})
+    (length(perm) == 2 && !Base.has_offset_axes(perm) && isperm(perm)) || return invoke(permutedims, Tuple{AbstractArray,Any}, A, perm)
+    RectDiagonal(copy(parent(A)), (axes(A, perm[1]), axes(A, perm[2])))
+end
+
 Base.@propagate_inbounds function reverse(A::AbstractFill, start::Integer, stop::Integer=lastindex(A))
     @boundscheck checkbounds(A, start)
     @boundscheck checkbounds(A, stop)
