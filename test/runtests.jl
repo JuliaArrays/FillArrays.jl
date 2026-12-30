@@ -383,6 +383,29 @@ end
     mut[2, 1] = 0
     @test_throws ArgumentError mut[2, 1] = 9
 
+    @testset "permutedims" begin
+        for A in (RectDiagonal([1,2,3]), RectDiagonal([1+2im,3-4im], 2, 3),
+                  RectDiagonal(Fill(2,3), 5, 3), RectDiagonal(Int[], 0, 2))
+            for perm in ((1,2), (2,1), [1,2], [2,1])
+                B = permutedims(A, perm)
+                @test B isa RectDiagonal
+                @test B == permutedims(Matrix(A), perm)
+                @test axes(B) == (axes(A,perm[1]), axes(A,perm[2]))
+            end
+            @test permutedims(A) isa RectDiagonal
+            @test permutedims(A) == permutedims(Matrix(A))
+        end
+        @test parent(permutedims(RectDiagonal(Fill(2,3), 5, 3))) isa Fill
+        A = RectDiagonal([1,2])
+        B = permutedims(A, (2,1))
+        B[1,1] = 9
+        @test A[1,1] == 1
+        @test_throws ArgumentError permutedims(A, (1,1))
+        @test_throws MethodError permutedims(A, (2.0,1.0))
+        A = RectDiagonal([reshape([1,2], 1, 2)])
+        @test permutedims(A)[1,1] === A[1,1]
+    end
+
     D = RectDiagonal([1.,2.], (Base.OneTo(3),Base.OneTo(2)))
     @test stringmime("text/plain", D) == "3×2 RectDiagonal{Float64, Vector{Float64}, Tuple{Base.OneTo{$Int}, Base.OneTo{$Int}}}:\n 1.0   ⋅ \n  ⋅   2.0\n  ⋅    ⋅ "
 end
