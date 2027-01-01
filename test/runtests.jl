@@ -1790,6 +1790,18 @@ end
         @test convert(SparseMatrixCSC{Float64,Int64}, Zeros{Float64}(3, 3)) == spzeros(3, 3)
         @test sparse(Zeros(4, 2)) == spzeros(4, 2)
     end
+    @testset "#412 sparse addition with zeros" begin
+        for A in (sparse([1, 2], [1, 2], Float32[1, 2]), sparsevec([1, 3], Float32[1, 2], 4))
+            Z = Zeros{Float64}(size(A))
+            for result in (A + Z, Z + A)
+                @test issparse(result)
+                @test eltype(result) === Float64
+                @test result == A
+            end
+            @test_throws DimensionMismatch A + Zeros{Float64}(size(A, 1) + 1, Base.tail(size(A))...)
+            @test_throws DimensionMismatch Zeros{Float64}(size(A, 1) + 1, Base.tail(size(A))...) + A
+        end
+    end
     @testset "#178" begin
         @test Zeros(10)'*spzeros(10) == 0
     end
